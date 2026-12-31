@@ -425,9 +425,10 @@ function registerPlayground() {
     send.disabled = true;
     const start = performance.now();
 
-    // No Content-Type header, so the browser does not need a CORS preflight request.
+    // SOAP 1.1 requires the text/xml Content-Type, the server rejects anything else with HTTP 415.
     fetch(apiUrl + "/services/hello", {
       method: "POST",
+      headers: { "Content-Type": "text/xml;charset=UTF-8" },
       body: request.value
     })
       .then(function(httpResponse) {

@@ -98,15 +98,28 @@ response message based on the request.
 
 ## Error handling
 
-In case a web service fails to process the SOAP message, it returns a SOAP fault.
+In case a web service fails to process the SOAP message, it returns a SOAP fault. For example, the `Name` element
+is missing from the following request, although it is required by the WSDL.
+
+```xml
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <HelloRequest xmlns="http://learnwebservices.com/services/hello">
+      </HelloRequest>
+   </soapenv:Body>
+</soapenv:Envelope>
+```
+
+The web service returns the following SOAP fault. The `faultcode` tag shows that the error is in the request sent by the
+client, and the `faultstring` tag contains the description of the error.
 
 ```xml
 <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
    <soap:Body>
       <soap:Fault>
          <faultcode>soap:Client</faultcode>
-         <faultstring>Unmarshalling Error: Unexpected '&lt;' character in element (missing closing '>'?)
- at [row,col {unknown-source}]: [6,13]</faultstring>
+         <faultstring>The Name element is missing from the HelloRequest, check its name and namespace in the WSDL. See https://www.learnwebservices.com/ for help and examples.</faultstring>
       </soap:Fault>
    </soap:Body>
 </soap:Envelope>
@@ -408,6 +421,7 @@ A .http file is a plain text file that contains one or more HTTP requests and ca
 ```
 ### Sample request
 POST https://apps.learnwebservices.com/services/hello
+Content-Type: text/xml;charset=UTF-8
 
 <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">
    <soapenv:Header/>
@@ -554,6 +568,7 @@ const request = `<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soa
 
 const fetchData = {
   method: "POST",
+  headers: { "Content-Type": "text/xml;charset=UTF-8" },
   body: request,
 };
 

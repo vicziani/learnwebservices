@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.2.1] - 2026-12-31
+
+- Set `text/xml` Content-Type header in the playground, JavaScript and .http file examples
+- Update error handling example: request without the `Name` element and the SOAP fault returned
+
 ## [4.2.0] - 2026-11-06
 
 - Animation about request and response

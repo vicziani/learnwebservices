@@ -118,15 +118,28 @@ A név alapján változó üzenetet a `Message` tag tartalmazza.
 
 ## Hibakezelés {#hibakezeles}
 
-Amennyiben hiba történik a webszolgáltatás hívása közben, pl. hibás üzenetet küldünk be, ún. SOAP faultot kapunk.
+Amennyiben hiba történik a webszolgáltatás hívása közben, ún. SOAP faultot kapunk. A következő kérésből például
+hiányzik a `Name` tag, pedig az a WSDL alapján kötelező.
+
+```xml
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <HelloRequest xmlns="http://learnwebservices.com/services/hello">
+      </HelloRequest>
+   </soapenv:Body>
+</soapenv:Envelope>
+```
+
+Erre a webszolgáltatás a következő SOAP faultot adja vissza. A `faultcode` tag jelzi, hogy a hiba a kliens által küldött
+kérésben van, a `faultstring` tag pedig a hiba leírását tartalmazza.
 
 ```xml
 <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
    <soap:Body>
       <soap:Fault>
          <faultcode>soap:Client</faultcode>
-         <faultstring>Unmarshalling Error: Unexpected '&lt;' character in element (missing closing '>'?)
- at [row,col {unknown-source}]: [6,13]</faultstring>
+         <faultstring>The Name element is missing from the HelloRequest, check its name and namespace in the WSDL. See https://www.learnwebservices.com/ for help and examples.</faultstring>
       </soap:Fault>
    </soap:Body>
 </soap:Envelope>
@@ -433,6 +446,7 @@ A .http fájl egy egyszerű szöveges fájl, melyben egy vagy több HTTP kérés
 ```
 ### Sample request
 POST https://apps.learnwebservices.com/services/hello
+Content-Type: text/xml;charset=UTF-8
 
 <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">
    <soapenv:Header/>
@@ -579,6 +593,7 @@ const request = `<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soa
 
 const fetchData = {
   method: "POST",
+  headers: { "Content-Type": "text/xml;charset=UTF-8" },
   body: request,
 };
 
